@@ -463,10 +463,13 @@ class BinaryOp(InstantVector):
         self.on_labels: list[str] = []
         self.ignoring_labels: list[str] = []
         self.group_by: tuple[str, Iterable[str]] | None = None
+        # on() without labels is not the same as no on()
+        self._has_on = False
 
     def on(self, *labels: str) -> Self:
         copied = copy.copy(self)
         copied.on_labels.extend(labels)
+        copied._has_on = True
         return copied
 
     def ignoring(self, *labels: str) -> Self:
@@ -486,7 +489,7 @@ class BinaryOp(InstantVector):
 
     def render(self) -> str:
         exprs = [self.left.render(), self.op]
-        if self.on_labels:
+        if self._has_on or self.on_labels:
             on_expr = f"on ({','.join(self.on_labels)})"
             exprs.append(on_expr)
         elif self.ignoring_labels:
@@ -659,9 +662,9 @@ class FinalizedAggrFunc(BaseAggrFunc):
 
     def render(self) -> str:
         main_call = super().render()
-        if self._by_labels:
+        if self._by_labels is not None:
             return main_call + f" by ({','.join(self._by_labels)})"
-        if self._without_labels:
+        if self._without_labels is not None:
             return main_call + f" without ({','.join(self._without_labels)})"
         raise Exception("poorly constructed aggr func")
 

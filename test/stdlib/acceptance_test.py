@@ -93,6 +93,40 @@ def test_all_binops_implemented(
     "expr,result",
     [
         (
+            (
+                ql.SelectedInstantVector(name="left")
+                * ql.SelectedInstantVector(name="right")
+            ).on(),
+            "(left{} * on () right{})",
+        ),
+        (
+            (
+                ql.SelectedInstantVector(name="left")
+                * ql.SelectedInstantVector(name="right")
+            )
+            .on()
+            .group_left(),
+            "(left{} * on () group_left() right{})",
+        ),
+        (
+            ql.sum(ql.SelectedInstantVector(name="test")).without(),
+            "sum(test{}) without ()",
+        ),
+        (
+            ql.sum(ql.SelectedInstantVector(name="test")).by(),
+            "sum(test{}) by ()",
+        ),
+    ],
+)
+def test_empty_label_lists(expr: ql.Timeseries, result: str) -> None:
+    assert expr.render() == result
+    assert ql.format(expr.render()) is not None
+
+
+@pytest.mark.parametrize(
+    "expr,result",
+    [
+        (
             ql.SelectedInstantVector(name="example_vector")(instance="foo"),
             'example_vector{instance="foo"}',
         ),
